@@ -6,13 +6,17 @@ y_enemy = 10
 dir_x = 1
 dir_y = 0
 game_state = 1
+
 score = 0
 speed = 0
 hp = 1
+
 x_r = math.random(1, 28)
 y_r = math.random(1, 15)
+
 x_r_up = math.random(1, 28)
 y_r_up = math.random(1, 15)
+
 snake_body = {}
 num_prev_body = 0
 hp_updated = 0
@@ -25,214 +29,299 @@ gold_reset = 20
 
 -- variable if the snake is getting respawned or if it is new
 
-respawn = 0
+respawn = 0 
+
 pixel_map = {}
 tails = {}
 
-for i = 0, 29 do table.insert(pixel_map,i+1, i) end
-
+for i = 0,  29 do table.insert(pixel_map,i+1, i) end
 
 function TIC()
-    if game_state == 0 then
-        if hp > 0 then RESPAWN() end
-        
-        print("Game over!", 84, 84)
-    if btnp(0) then
-    RESET()
-    num_prev_body = #snake_body
-    end
-    end
-    if game_state == 1 then
-    dir_x, dir_y = CHECK_MOVEMENT(dir_x, dir_y)
-    if t%(9) == 0 then
-    -- gold fruits
-    if gold_reset == 0 and #gold_fruit == 0 then gold_mode = math.random(1, 2)
-    elseif gold_reset > 0 then gold_reset = gold_reset - 1 end
 
-    -- enemy
-    r_x = math.random(0, 1)
-    r_y = (r_x + 1) % 2
-    dir = math.random(-1, 0)
-    if dir == 0 then dir = 1 end
-    if t%27 == 0 then
-    if x_enemy + dir * r_x > 28 or x_enemy + dir * r_x < 1 then
-    r_x = -1
-    elseif y_enemy + dir * r_y > 15 or y_enemy + dir * r_y < 1 then
-    r_y = -1
-    end
-    x_enemy = x_enemy + dir * r_x
-    y_enemy = y_enemy + dir * r_y
-    end
-    -- increments of the steps
-    x = x + dir_x
-    y = y + dir_y
-    -- checking for collision of enemy with snake
-    for i = 1, #snake_body do
-    if x_enemy == snake_body[i][1] and y_enemy == snake_body[i][2] then
-    game_state = 0
-    end
-    end
-    -- checking for collision with the snake body itselfe
-    for i = 2, #snake_body do
-    if x == snake_body[i][1] and y == snake_body[i][2] then
-    game_state = 0
-    end
-    end
-    -- wall collision
-    if x > 28 or x < 1 then
-    game_state = 0
-    elseif y > 15 or y < 1 then
-    game_state = 0
-    end
-    -- draw the pre hp loss elements
-    if num_prev_body > 0 then
-    table.insert(snake_body, {x, y})
-    num_prev_body = num_prev_body - 1
-    end
-    if hp == 0 then game_state = 0 end
-    -- movement of the snake
-    table.remove(snake_body, snake_body.length)
-    table.insert(snake_body, 1, {x, y})
-    if gold_mode == 2 then
-    for i = 1, 2 do
-    table.insert(gold_fruit, {math.random(1, 28), math.random(1, 15)})
-    end
-    gold_reset = 20
-    gold_mode = 1
-    end
-    -- gold fruit catch
-    for i, n in pairs(gold_fruit) do
-    if x == n[1] and y == n[2] then
-    table.insert(snake_body, {x, y})
-    table.insert(snake_body, {x, y})
-    score = score + 1
-    table.remove(gold_fruit, i)
-    end
-    end
-    -- body fruit catch
-    if x == x_r and y == y_r then
-    x_r = math.random(1, 28)
-    y_r = math.random(1, 15)
-    table.insert(snake_body, {x, y})
-    score = score + 1
-    speed = speed + 1
-    end
-    -- hp fruit catch
-    if x == x_r_up and y == y_r_up then
-    if hp < 4 then
-    x_r_up = math.random(1, 28)
-    y_r_up = math.random(1, 15)
-    hp = hp + 1
-    end
-    end
-    cls(7)
-    -- drawing the background
-    DRAW_STAGE()
-    -- drawing gold fruit
-    if #gold_fruit > 0 then
-    for i, n in pairs(gold_fruit) dospr(23, 8n[1], 8n[2], 0, 1, 0, 0, 1, 1)
-    end
-    end
-    -- drawing the snake
-    for i, n in pairs(snake_body) do
-    if i == 1 then spr(0,8x,8y,0,1.5,0,0,1,1)
-    else spr(5, 8n[1], 8n[2], 0, 1.5, 0, 0, 1, 1)
-    end
-    end
-    -- drawing the enemy
-    spr(10, 8x_enemy, 8y_enemy, 0, 1, 0, 0, 1, 1)
-    -- printing the stats
+	if game_state == 0 then 
+		
+		if hp > 0 then 
+			RESPAWN()
+		end
 
-    print("Score: "..score, 95, 10)
-    print("HP: "..hp, 20, 10)
-    spr(16, 8x_r, 8y_r,0, 1, 0, 0, 1, 1)
-    if hp < 4 then spr(6, 8x_r_up, 8y_r_up, 0, 1, 0, 0, 1, 1) end
-    end
-    -- pause button
-    if keyp(48) then
-    if game_state == 2 then game_state = 1
-    elseif game_state == 1 then game_state = 2
-    end
-    end
-    t=t+1
+		print("Game over!", 84, 84) 
+		
+		if btnp(0) then 
+			RESET() 
+			num_prev_body = #snake_body
+		end
+		
+	end
+
+	if game_state == 1 then
+
+		dir_x, dir_y = CHECK_MOVEMENT(dir_x, dir_y)
+
+		if t%(9) == 0 then
+
+			-- gold fruits
+
+			if gold_reset == 0 and #gold_fruit == 0 then gold_mode = math.random(1, 2)
+			elseif gold_reset > 0 then gold_reset = gold_reset - 1 end
+
+
+			-- enemy
+
+			r_x = math.random(0, 1)
+			r_y = (r_x + 1) % 2
+
+			dir = math.random(-1, 0)
+
+			if dir == 0 then dir = 1 end
+
+			if t%27 == 0 then 
+				if x_enemy + dir * r_x > 28 or x_enemy + dir * r_x < 1 then 
+					r_x = -1
+				elseif y_enemy + dir * r_y > 15 or y_enemy + dir * r_y < 1 then 
+					r_y = -1
+				end 
+
+				x_enemy = x_enemy + dir * r_x
+				y_enemy = y_enemy + dir * r_y
+			end
+
+			-- increments of the steps
+
+			x = x + dir_x
+			y = y + dir_y
+
+			-- checking for collision of enemy with snake
+
+			for i = 1, #snake_body do 
+				if x_enemy == snake_body[i][1] and y_enemy == snake_body[i][2] then
+					game_state = 0
+				end
+			end
+
+			-- checking for collision with the snake body itselfe
+
+			for i = 2, #snake_body do
+				if x == snake_body[i][1] and y == snake_body[i][2] then
+					game_state = 0
+				end
+			end
+
+			-- wall collision
+
+			if x > 28 or x < 1 then 
+				game_state = 0
+			elseif y > 15 or y < 1 then 
+				game_state = 0
+			end
+
+			-- draw the pre hp loss elements
+
+			if num_prev_body > 0 then 
+				table.insert(snake_body, {x, y})
+				num_prev_body = num_prev_body - 1
+			end
+			
+			if hp == 0 then game_state = 0 end
+
+			-- movement of the snake
+
+			table.remove(snake_body, snake_body.length)
+			table.insert(snake_body, 1, {x, y})
+
+			if gold_mode == 2 then 
+				for i = 1, 2 do 
+					table.insert(gold_fruit, {math.random(1, 28), math.random(1, 15)})
+				end
+				gold_reset = 20
+				gold_mode = 1
+			end
+
+			-- gold fruit catch 
+
+			for i, n in pairs(gold_fruit) do 
+				if x == n[1] and y == n[2] then 
+					table.insert(snake_body, {x, y})
+					table.insert(snake_body, {x, y})
+					
+					score = score + 1
+
+					table.remove(gold_fruit, i)
+				end
+			end
+
+			-- body fruit catch
+
+			if x == x_r and y == y_r then 
+				x_r = math.random(1, 28)
+				y_r = math.random(1, 15)
+				
+				table.insert(snake_body, {x, y})
+				
+				score = score + 1
+				speed = speed + 1
+			end
+
+			-- hp fruit catch 
+			
+			if x == x_r_up and y == y_r_up then
+				
+				if hp < 4 then 
+
+					x_r_up = math.random(1, 28)
+					y_r_up = math.random(1, 15)
+					
+					hp = hp + 1
+
+				end
+			end
+
+			cls(7)
+
+			-- drawing the background
+
+			DRAW_STAGE()
+
+			-- drawing gold fruit
+
+			if #gold_fruit > 0 then 
+				for i, n in pairs(gold_fruit) do
+					spr(23, 8*n[1], 8*n[2], 0, 1, 0, 0, 1, 1)
+				end
+			end
+
+			-- drawing the snake
+		
+			for i, n in pairs(snake_body) do
+				if i == 1 then spr(0,8*x,8*y,0,1.5,0,0,1,1)
+				else spr(5, 8*n[1], 8*n[2], 0, 1.5, 0, 0, 1, 1)
+				end
+			end
+
+			-- drawing the enemy
+
+			spr(10, 8*x_enemy, 8*y_enemy, 0, 1, 0, 0, 1, 1)
+
+			-- printing the stats
+
+
+			print("Score: "..score, 95, 10)
+			print("HP: "..hp, 20, 10)
+			spr(16, 8*x_r, 8*y_r,0, 1, 0, 0, 1, 1)
+			if hp < 4 then spr(6, 8*x_r_up, 8*y_r_up, 0, 1, 0, 0, 1, 1) end
+
+		end
+
+		-- pause button 
+	
+		if keyp(48) then 
+			if game_state == 2 then game_state = 1
+			elseif game_state == 1 then game_state = 2
+			end
+		end
+			
+		t=t+1
+		
+	end
+	
+	if game_state == 2 then
+		cls(5)
+		print("Pause", 95, 60)
+	end
+	
 end
-if game_state == 2 then
-cls(5)
-print("Pause", 95, 60)
-end
-end
+
 function DRAW_STAGE(t)
--- draw the carpet
-count = 0
-carpet = 22
-if #gold_fruit > 0 then carpet = 25 end
-for i = 0, 29 do
-for j = 0, 16 do
-if count % 2 == 0 and j % 3 == 0 and i % 3 == 0 then spr(carpet, 8i, 8j,0, 3, 0, 0, 1, 1)
-elseif count % 2 == 1 and j % 3 == 0 and i % 3 == 0 then spr(carpet - 1, 8i, 8j,0, 3, 0, 0, 1, 1)
+
+	-- draw the carpet
+
+	count = 0
+
+	carpet = 22
+
+	if #gold_fruit > 0 then carpet = 25 end
+
+	for i = 0, 29 do 
+		for j = 0, 16 do 
+			if count % 2 == 0 and j % 3 == 0 and i % 3 == 0 then spr(carpet, 8*i, 8*j,0, 3, 0, 0, 1, 1)
+			elseif count % 2 == 1 and j % 3 == 0 and i % 3 == 0 then spr(carpet - 1, 8*i, 8*j,0, 3, 0, 0, 1, 1)
+			end
+			count = count + 1
+		end
+	end
+
+	-- draw the edge
+
+	spr(8, 8*0, 8*0,0, 1, 0, 0, 1, 1)
+	spr(8, 8*29, 8*0,0, 1, 0, 1, 1, 1)
+	spr(8, 8*0, 8*16,0, 1, 0, 3, 1, 1)
+	spr(8, 8*29, 8*16,0, 1, 0, 2, 1, 1)
+
+	count = 0
+
+	for i = 0, 29 do 
+		for j = 0, 16 do 
+
+			if count % 2 == 1 then sp = 7
+			else sp = 9
+			end
+
+			if j == 0 and i > 0 and i < 29 then spr(sp, 8*i, 8*0,0, 1, 0, 1, 1, 1) end 
+			if j == 16 and i > 0 and i < 29 then spr(sp, 8*i, 8*16,0, 1, 0, 3, 1, 1) end 
+
+			if i == 0 and j > 0 then spr(sp, 0, 8*j,0, 1, 0, 0, 1, 1) end
+			if i == 29 and j > 0 then spr(sp, 8*29, 8*j,0, 1, 0, 2, 1, 1) end
+
+			count = count + 1
+		end 
+	end
+
+	for i = 1, 29 do 
+		spr(7, 8*i, 8*0,0, 1, 0, 1, 1, 1)
+	end
+
 end
-count = count + 1
+
+function RESET() 
+	x = 15
+	y = 8
+	x_enemy = 10
+	y_enemy = 10
+	dir_x = 1
+	dir_y = 0
+	score = 0
+	speed = 0
+	hp = 1
+	snake_body = {}
+	game_state = 1
 end
-end
--- draw the edge
-spr(8, 80, 80,0, 1, 0, 0, 1, 1)
-spr(8, 829, 80,0, 1, 0, 1, 1, 1)
-spr(8, 80, 816,0, 1, 0, 3, 1, 1)
-spr(8, 829, 816,0, 1, 0, 2, 1, 1)
-count = 0
-for i = 0, 29 do
-for j = 0, 16 do
-if count % 2 == 1 then sp = 7
-else sp = 9
-end
-if j == 0 and i > 0 and i < 29 then spr(sp, 8i, 80,0, 1, 0, 1, 1, 1) end
-if j == 16 and i > 0 and i < 29 then spr(sp, 8i, 816,0, 1, 0, 3, 1, 1) end
-if i == 0 and j > 0 then spr(sp, 0, 8j,0, 1, 0, 0, 1, 1) end
-if i == 29 and j > 0 then spr(sp, 829, 8j,0, 1, 0, 2, 1, 1) end
-count = count + 1
-end
-end
-for i = 1, 29 do
-spr(7, 8i, 80,0, 1, 0, 1, 1, 1)
-end
-end
-function RESET()
-x = 15
-y = 8
-x_enemy = 10
-y_enemy = 10
-dir_x = 1
-dir_y = 0
-score = 0
-speed = 0
-hp = 1
-snake_body = {}
-game_state = 1
-end
+
 function CHECK_MOVEMENT(dir_x, dir_y)
-if btnp(0) then
-dir_x = 0
-dir_y = -1
-elseif btnp(1) then
-dir_x = 0
-dir_y = 1
-elseif btnp(2) then
-dir_x = -1
-dir_y = 0
-elseif btnp(3) then
-dir_x = 1
-dir_y = 0
+	if btnp(0) then 
+		dir_x = 0
+		dir_y = -1
+	elseif btnp(1) then 
+		dir_x = 0
+		dir_y = 1
+	elseif btnp(2) then 
+		dir_x = -1 
+		dir_y = 0
+	elseif btnp(3) then 
+		dir_x = 1
+		dir_y = 0
+	end
+
+	return dir_x, dir_y
 end
-return dir_x, dir_y
-end
+
 function RESPAWN()
-hp_prev = hp - 1
-game_state = 1
-num_prev_body = #snake_body
-RESET()
-hp = hp_prev
-game_state = 1
+	hp_prev = hp - 1
+	game_state = 1
+	num_prev_body = #snake_body
+	RESET()
+	hp = hp_prev
+	game_state = 1
 end
+
 
 -- <TILES>
 -- 000:011111101cc11cc11c0110c11111111114133141111111111222222101222210
@@ -262,7 +351,6 @@ end
 -- 000:00000000ffffffff00000000ffffffff
 -- 001:0123456789abcdeffedcba9876543210
 -- 002:0123456789abcdef0123456789abcdef
--- 003:28888878c8898776536c112222222222
 -- </WAVES>
 
 -- <SFX>
@@ -293,4 +381,3 @@ end
 -- <PALETTE>
 -- 000:1a1c2c5d275db13e53ef7d57ffcd75a7f07038b76425717929366f3b5dc941a6f673eff7f4f4f494b0c2566c86333c57
 -- </PALETTE>
-
